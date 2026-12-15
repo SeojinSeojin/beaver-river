@@ -1,0 +1,49 @@
+:root { --bg: #e9e4d2; --accent: #3f8fb0; --ink: #3a3a32; --ink-soft: #6b6a5c; --card: #fbf8ef; }
+.dock { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: stretch; pointer-events: none; }
+.dock > * { pointer-events: auto; }
+.panel { background: var(--chip); border-radius: 18px; box-shadow: var(--shadow); padding: 6px 12px; display: flex; align-items: center; gap: 6px; }
+.panel .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink-soft); }
+.next .nx { width: 50px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #e7f1f4; }
+.next .nx svg { width: 46px; height: 31px; }
+.next .nx#next1 { opacity: 0.7; transform: scale(0.88); }
+.wait { flex-direction: column; justify-content: center; gap: 0; min-width: 70px; }
+.wait b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.wait.danger { background: #f6d6cc; animation: warn 0.9s ease-in-out infinite; }
+.wait.danger b { color: #b0442f; }
+@keyframes warn { 50% { transform: scale(1.06); } }
+#btn-advance { font-size: 20px; padding: 10px 24px; min-width: 150px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+#btn-advance kbd { font: inherit; font-size: 11px; font-weight: 400; background: rgba(255,255,255,0.25); border-radius: 6px; padding: 2px 6px; }
+#btn-advance:disabled { opacity: 0.5; }
+.hint { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px); }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.baylabel { position: absolute; transform: translate(-50%, -50%); background: rgba(255,250,240,0.92); color: var(--ink); border-radius: 10px; padding: 1px 9px; font-size: 14px; font-weight: 600; box-shadow: 0 2px 6px rgba(60,40,20,0.2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.baylabel.full { background: #f1c4b5; color: #8a3020; }
+.baylabel.haul { background: #f4e2b4; color: #6b4b17; }
+.jbadge { position: absolute; transform: translate(-50%, -50%); width: 20px; height: 20px; border-radius: 50%; background: rgba(255,250,240,0.9); color: var(--ink-soft); font-size: 12px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(60,40,20,0.2); }
+.legend { display: flex; justify-content: center; gap: 12px; margin: 10px 0 4px; }
+.legend span { display: flex; flex-direction: column; align-items: center; font-size: 14px; color: var(--ink); width: 104px; }
+.legend svg { width: 56px; height: 38px; }
+.legend small { font-size: 11px; color: var(--ink-soft); line-height: 1.2; }
+.card .breakdown { font-size: 14px; }
+.card .seed { font-size: 12px; opacity: 0.7; }
+.card .keys { font-size: 13px; }
+.pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pop { position: absolute; transform: translate(-50%, -50%); font-weight: 600; font-size: 20px; color: #fff; text-shadow: 0 2px 0 #2f6f8a, 0 0 8px rgba(30,70,90,0.4); animation: rise 1s ease-out forwards; white-space: nowrap; }
+.pop.big { font-size: 28px; }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, -20%) scale(0.7); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); } to { opacity: 0; transform: translate(-50%, -170%) scale(1); } }
+.credit { position: absolute; right: 8px; bottom: 2px; font-size: 10px; color: var(--ink-soft); opacity: 0.75; pointer-events: none; }
+@media (hover: none) { .jbadge { display: none; } #btn-advance kbd { display: none; } }
+@media (max-width: 620px) {
+  .dock { gap: 6px; width: calc(100% - 16px); justify-content: center; }
+  .panel { padding: 5px 8px; }
+  .next .nx { width: 42px; height: 30px; }
+  .next .nx svg { width: 40px; height: 27px; }
+  .wait { min-width: 58px; }
+  #btn-advance { min-width: 0; flex: 1; max-width: 170px; padding: 10px 14px; }
+  .credit { left: 0; right: 0; text-align: center; bottom: 0; font-size: 9px; }
+  .legend span { width: 88px; }
+  .card { padding: 20px 18px 18px; }
+  .card p { font-size: 15px; }
+  .card ul { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .wait.danger, .pop { animation: none; } }
