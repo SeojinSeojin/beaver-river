@@ -111,7 +111,7 @@ describe('movement', () => {
           expect(from === n || NODES[from].next.includes(n), `log ${l.id} ${from}→${n}`).toBe(true);
         });
         const arrived = ev.filter((e) => e.kind === 'arrive' && e.log).length;
-        const cleared = ev.reduce((s, e) => s + (e.kind === 'clear' ? e.logs.length : 0), 0);
+        const cleared = ev.reduce((s, e) => s + (e.kind === 'clear' || e.kind === 'tidy' ? e.logs.length : 0), 0);
         expect(g.allLogs().length).toBe(countBefore + arrived - cleared);
         for (const b of g.bays) expect(b.logs.length).toBeLessThanOrEqual(g.cfg.bayCap);
       }
@@ -147,18 +147,25 @@ describe('bays', () => {
     expect(g.bays[0].logs).toContain(waiting);
   });
 
-  it('a mixed bay fills to its capacity without clearing, then blocks its entry', () => {
+  it('a mixed bay that fills up is tidied out (no points) and closes, blocking its entry for a while', () => {
     const g = blank();
     fillBay(g, 1, [0, 0, 1]);
     put(g, 14, 1);
-    g.advance();
-    expect(g.bays[1].logs.map((l) => l.wood)).toEqual([0, 0, 1, 1]);
+    const scoreBefore = g.score.total;
+    const ev = g.advance();
+    const tidy = ev.find((e) => e.kind === 'tidy');
+    expect(tidy && tidy.kind === 'tidy' && tidy.logs.map((l) => l.wood)).toEqual([0, 0, 1, 1]);
+    expect(g.bays[1].logs.length).toBe(0);
     expect(g.score.clears).toBe(0);
+    expect(g.score.total).toBe(scoreBefore + g.cfg.deliverPts); // only the delivery counts
+    expect(g.bays[1].haul).toBe(g.cfg.tidyTurns);
+    expect(g.bays[1].tidy).toBe(true);
     expect(g.bayOpen(1)).toBe(false);
-    const stuck = put(g, 14, 0); // would make three birch, but the bay is full
+    const stuck = put(g, 14, 0);
     g.advance();
-    expect(where(g, stuck)).toBe(14);
-    expect(g.bays[1].logs.length).toBe(4);
+    expect(where(g, stuck)).toBe(14); // closed pen blocks its channel
+    for (let i = 0; i < g.cfg.tidyTurns; i++) { if (g.bayOpen(1)) break; g.advance(); }
+    expect(g.bayOpen(1) || g.over).toBe(true);
   });
 
   it('the fourth log can still clear a bay holding three (cap is checked before arrival)', () => {

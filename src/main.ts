@@ -402,11 +402,11 @@ function updateHud(): void {
   wait.classList.toggle('danger', game.buffer.length >= CFG.bufferCap);
   game.bays.forEach((b, i) => {
     const v = bayViews[i];
-    const full = b.logs.length >= CFG.bayCap;
-    v.label.className = 'baylabel' + (b.haul ? ' haul' : full ? ' full' : '');
-    v.label.innerHTML = b.haul ? `Hauling · ${b.haul}` : full ? 'Full!' : `${b.logs.length}/${CFG.bayCap}`;
+    const nearlyFull = !b.haul && b.logs.length === CFG.bayCap - 1;
+    v.label.className = 'baylabel' + (b.haul ? (b.tidy ? ' full' : ' haul') : nearlyFull ? ' full' : '');
+    v.label.innerHTML = b.haul ? `${b.tidy ? 'Tidying' : 'Hauling'} · ${b.haul}` : nearlyFull ? '1 space left' : `${b.logs.length}/${CFG.bayCap}`;
     v.gateOpen = b.haul > 0 ? 0 : 1;
-    v.rails.color.set(full && !b.haul ? '#c9705a' : '#a87b4f');
+    v.rails.color.set(nearlyFull ? '#c9705a' : '#a87b4f');
   });
   bufPosts.forEach((m, i) => m.color.set(game.buffer.length > i ? (game.buffer.length >= CFG.bufferCap ? '#c9705a' : '#b98a4f') : '#7d5636'));
   advanceBtn.disabled = game.over;
@@ -489,6 +489,25 @@ async function animate(ev: TurnEvent[]): Promise<void> {
     addDamPiece(v, e.wood, true);
     audio.pop(1.3);
   }));
+  // a full mixed pen: the beaver tosses the logs onto the bank (no points)
+  await Promise.all(ev.map(async (e) => {
+    if (e.kind !== 'tidy') return;
+    const v = bayViews[e.bay];
+    audio.invalid();
+    v.beaverHop = 1;
+    shell.toast("Pen full! The beaver tidies it out");
+    await Promise.all(e.logs.map((l, i) => {
+      const lv = logs.get(l.id);
+      if (!lv) return Promise.resolve();
+      const from = lv.root.position.clone();
+      const to = from.clone().add(V((i - 1.5) * 0.6, 0, 1.6)); to.y = from.y;
+      return tweens.add(0.5, (k) => {
+        lv.root.position.lerpVectors(from, to, k);
+        lv.root.position.y = from.y + Math.sin(k * Math.PI) * 0.8;
+        lv.root.scale.setScalar(1 - k);
+      }, { delay: i * 0.06, ease: ease.inOutSine }).then(() => dropLog(l.id));
+    }));
+  }));
   for (const e of ev) {
     if (e.kind === 'combo') {
       audio.win();
@@ -551,7 +570,8 @@ function showRules(first: boolean): void {
     <div class="legend">${([0, 1, 2] as Wood[]).map((w) => `<span>${woodIcon(w)}<b>${WOOD_INFO[w].name}</b><small>${WOOD_INFO[w].hint}</small></span>`).join('')}</div>
     <ul>
       <li>Every log moves one step per turn. A log stops if the spot ahead is taken (red ring).</li>
-      <li>Pens hold ${CFG.bayCap}. A full mixed pen blocks its channel. After a clear the beaver hauls for ${CFG.haulTurns} turns and the pen is closed.</li>
+      <li>Pens hold ${CFG.bayCap}. After a clear the beaver hauls for ${CFG.haulTurns} turns and the pen is closed.</li>
+      <li>If a pen fills up with no three alike, the beaver tidies it out: no points, and the pen is closed for ${CFG.tidyTurns} turns.</li>
       <li>Two pens clearing on the same turn earn a combo bonus.</li>
       <li>Game over when more than ${CFG.bufferCap} logs wait at the inlet, or the river jams.</li>
     </ul>

@@ -19,7 +19,22 @@ BALANCE=1 VARIANTS='{"haulTurns":5};{"haulTurns":7}' npx vitest run tests/balanc
 
 Seeds 101–112 (12 seeds), max 400 turns.
 
-## Shipped config
+## v2 after playtest feedback (current)
+
+Playtest: "full" was confusing, and the game was hard. A mixed pen that filled up used to block its channel for the rest of the game. Now the beaver tidies it out: no points, and the pen is closed for `tidyTurns`. The inlet holds 3 waiting logs instead of 2.
+
+`bayCap 4, bufferCap 3, haulTurns 6, tidyTurns 12, gapStart 0.4 → gapEnd 0`
+
+| Bot | Mean score | Mean clears | Turns mean [min / median / max] | End reason |
+|---|---:|---:|---|---|
+| random | 233 | 1.0 | 44.8 [34 / 47 / 55] | 12 overflow |
+| never | 20 | 0.0 | 16.0 [14 / 16 / 18] | 12 overflow |
+| greedy | 2143 | 16.4 | 73.8 [53 / 77 / 95] | 12 overflow |
+| lookahead | 2547 | 16.5 | 85.5 [62 / 93 / 108] | 12 overflow |
+
+A cheap tidy (4 turns closed, a larger inlet) made the game endless for bots, so the tidy closure is deliberately long.
+
+## v1 config (before playtest)
 
 `bayCap 4, bufferCap 2, haulTurns 6, gapStart 0.4 → gapEnd 0 over 40 draws, clear 100, delivery 5, combo 150`
 

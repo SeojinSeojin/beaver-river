@@ -86,6 +86,8 @@ export interface Config {
   bufferCap: number;
   /** Turns a bay stays closed after a clear while its beaver hauls the logs to the dam. */
   haulTurns: number;
+  /** Turns a pen stays closed after the beaver tidies out a full mixed pen. */
+  tidyTurns: number;
   /** Chance an inlet item is calm water (no log), ramping linearly from start to end. */
   gapStart: number;
   gapEnd: number;
@@ -96,12 +98,12 @@ export interface Config {
   comboPts: number;
 }
 export const DEFAULT_CONFIG: Config = {
-  bayCap: 4, bufferCap: 2, haulTurns: 6,
+  bayCap: 4, bufferCap: 3, haulTurns: 6, tidyTurns: 12,
   gapStart: 0.4, gapEnd: 0, rampTurns: 40,
   clearPts: 100, deliverPts: 5, comboPts: 150,
 };
 
-export interface Bay { logs: Log[]; haul: number; dams: number }
+export interface Bay { logs: Log[]; haul: number; dams: number; /** closed because a full mixed pen is being tidied (no points) */ tidy?: boolean }
 
 export type TurnEvent =
   | { kind: 'move'; log: Log; from: number; to: number }
@@ -110,6 +112,7 @@ export type TurnEvent =
   | { kind: 'clear'; bay: number; wood: Wood; logs: Log[]; points: number }
   | { kind: 'combo'; bays: number[]; points: number }
   | { kind: 'reopen'; bay: number }
+  | { kind: 'tidy'; bay: number; logs: Log[] }
   | { kind: 'arrive'; log: Log | null }
   | { kind: 'release'; log: Log }
   | { kind: 'over'; reason: 'overflow' | 'jam' };
@@ -274,6 +277,7 @@ export class Game {
     ev.push(...r.moves);
     // 2. bays
     const cleared: number[] = [];
+    const tidied: number[] = [];
     const wasHauling = this.bays.map((b) => b.haul > 0);
     for (const e of r.entered) {
       const b = this.bays[e.bay];
@@ -285,18 +289,28 @@ export class Game {
         const gone = same.slice(0, 3);
         b.logs = b.logs.filter((l) => !gone.includes(l));
         b.haul = this.cfg.haulTurns;
+        b.tidy = false;
         b.dams++;
         this.score.clears++;
         this.score.total += this.cfg.clearPts;
         cleared.push(e.bay);
         ev.push({ kind: 'clear', bay: e.bay, wood: e.log.wood, logs: gone, points: this.cfg.clearPts });
+      } else if (b.logs.length >= this.cfg.bayCap) {
+        // a full pen with no three alike: the beaver tidies it out (no points) and the pen closes for a while
+        const gone = b.logs;
+        b.logs = [];
+        b.haul = this.cfg.tidyTurns;
+        b.tidy = true;
+        cleared.push(e.bay);
+        tidied.push(e.bay);
+        ev.push({ kind: 'tidy', bay: e.bay, logs: gone });
       }
     }
-    if (cleared.length >= 2) {
-      const pts = this.cfg.comboPts * (cleared.length - 1);
+    if (cleared.length - tidied.length >= 2) {
+      const pts = this.cfg.comboPts * (cleared.length - tidied.length - 1);
       this.score.total += pts;
       this.score.combos++;
-      ev.push({ kind: 'combo', bays: cleared, points: pts });
+      ev.push({ kind: 'combo', bays: cleared.filter((c) => !tidied.includes(c)), points: pts });
     }
     this.bays.forEach((b, i) => {
       if (wasHauling[i] && !cleared.includes(i)) {

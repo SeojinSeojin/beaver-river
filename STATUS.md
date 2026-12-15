@@ -41,3 +41,7 @@ Simultaneous moves; fork routing at every junction and gate; merge without overl
 ## Next steps (if resumed)
 - Human playtest: check whether the 6-turn haul feels fair or punishing, and tune `haulTurns`/`gapStart` in `DEFAULT_CONFIG`.
 - Optional: undo for the gate toggles only, and a daily seed.
+
+## v2 (after playtest)
+- A full mixed pen is tidied out (no points, closed 12 turns) instead of blocking forever. Labels show `n/4`, `1 space left`, `Hauling · n` and `Tidying · n`.
+- Easier: the inlet holds 3 waiting logs. The balance check still passes (see docs/BALANCE.md).
