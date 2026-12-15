@@ -1,5 +1,14 @@
 # Beaver River
 
+<!-- play -->
+**▶ Play in your browser: [https://seojinseojin.github.io/beaver-river/](https://seojinseojin.github.io/beaver-river/)** (desktop or phone)
+
+<p>
+  <img src="docs/screenshots/desktop-05-midgame.png" alt="Desktop gameplay" width="620">
+  <img src="docs/screenshots/mobile-03-gates-switched.png" alt="Phone gameplay" width="200">
+</p>
+
+
 Route floating logs through a tiny river into matching beaver pens. This is a cozy, turn-based routing puzzle for the browser (Vite + TypeScript + Three.js).
 
 ![Beaver River mid-game](docs/screenshots/desktop-04-first-clear.png)
